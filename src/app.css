@@ -125,5 +125,9 @@
 	}
 	html {
 		@apply font-sans;
+		scrollbar-color: var(--muted) transparent;
+	}
+	::selection {
+		background: oklch(1 0 0 / 22%);
 	}
 }

@@ -51,8 +51,11 @@ async function request(token: string, path: string, accept: string): Promise<Res
   return res;
 }
 
-/** Fetches every starred repo, newest star first. */
-export async function fetchStarred(token: string): Promise<StarredItem[]> {
+/** Fetches starred repos, newest star first; stops after the first page where `stop` returns true. */
+export async function fetchStarred(
+  token: string,
+  stop?: (page: StarredItem[]) => boolean,
+): Promise<StarredItem[]> {
   const items: StarredItem[] = [];
   for (let page = 1; ; page++) {
     const res = await request(
@@ -63,7 +66,7 @@ export async function fetchStarred(token: string): Promise<StarredItem[]> {
     if (!res.ok) throw new GitHubError("http", `GitHub returned ${res.status}`);
     const batch = (await res.json()) as StarredItem[];
     items.push(...batch);
-    if (batch.length < PER_PAGE) return items;
+    if (batch.length < PER_PAGE || stop?.(batch)) return items;
   }
 }
 

@@ -12,5 +12,8 @@ export interface Repo {
   stars: number;
   starredAt: string;
   pushedAt: string;
-  category: Category;
+  /** A built-in Category, or a category the user created. */
+  category: string;
+  /** True once the user picked the category by hand; sync never changes it after that. */
+  categoryLocked?: boolean;
 }

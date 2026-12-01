@@ -4,6 +4,10 @@ import type { Repo } from "./types";
 export interface Cache {
   repos: Repo[];
   syncedAt: string | null;
+  /** Last full re-list; incremental syncs don't update it. */
+  fullSyncedAt: string | null;
+  /** Categories the user created, in creation order; built-in ones are not stored. */
+  categories: string[];
 }
 
 // shortcut: token is stored as plain text in the app data folder, upgrade to the OS keychain if the machine is shared.
@@ -25,6 +29,8 @@ export async function loadCache(): Promise<Cache> {
   return {
     repos: (await s.get<Repo[]>("repos")) ?? [],
     syncedAt: (await s.get<string>("syncedAt")) ?? null,
+    fullSyncedAt: (await s.get<string>("fullSyncedAt")) ?? null,
+    categories: (await s.get<string[]>("categories")) ?? [],
   };
 }
 
@@ -32,5 +38,7 @@ export async function saveCache(cache: Cache): Promise<void> {
   const s = await open();
   await s.set("repos", cache.repos);
   await s.set("syncedAt", cache.syncedAt);
+  await s.set("fullSyncedAt", cache.fullSyncedAt);
+  await s.set("categories", cache.categories);
   await s.save();
 }
